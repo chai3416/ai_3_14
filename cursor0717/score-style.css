@@ -1,0 +1,326 @@
+/* Global styles */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: linear-gradient(135deg, #f5f7fa 0%, #e8eef5 100%);
+  color: #333;
+  line-height: 1.6;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* 背景装饰 */
+body::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: 
+    radial-gradient(circle at 15% 25%, rgba(91, 141, 239, 0.05) 0%, transparent 20%),
+    radial-gradient(circle at 85% 75%, rgba(82, 196, 26, 0.05) 0%, transparent 25%),
+    radial-gradient(circle at 50% 50%, rgba(156, 95, 184, 0.05) 0%, transparent 15%);
+  z-index: -1;
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 20px;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+  z-index: 1;
+}
+
+/* Back button */
+.back-btn {
+  position: fixed;
+  top: 20px;
+  left: 20px;
+  width: 40px;
+  height: 40px;
+  background: #ff9800;
+  color: white;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 500;
+  transition: all 0.3s ease;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(255, 152, 0, 0.3);
+  position: relative;
+  overflow: hidden;
+  white-space: nowrap;
+  line-height: 1;
+}
+
+.back-btn::before {
+  content: '←';
+  font-size: 1.1rem;
+}
+
+.back-btn::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+  transition: all 0.6s ease;
+}
+
+.back-btn:hover::after {
+  left: 100%;
+}
+
+.back-btn:hover {
+  background: linear-gradient(135deg, #f57c00, #e65100);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(255, 152, 0, 0.4);
+}
+
+/* Suggest button - 跟随页面滚动 */
+.suggest-btn {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  width: 40px;
+  height: 40px;
+  background: #4caf50;
+  color: white;
+  border: none;
+  border-radius: 50%;
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 500;
+  transition: all 0.3s ease;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(76, 175, 80, 0.3);
+  overflow: hidden;
+  white-space: nowrap;
+  line-height: 1;
+}
+
+.suggest-btn::after {
+  content: '💡';
+  font-size: 1.1rem;
+}
+
+.suggest-btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+  transition: all 0.6s ease;
+}
+
+.suggest-btn:hover::before {
+  left: 100%;
+}
+
+.suggest-btn:hover {
+  background: linear-gradient(135deg, #388e3c, #2e7d32);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(76, 175, 80, 0.4);
+}
+
+/* Main content area */
+.main-content {
+  flex: 1;
+  margin-top: 80px;
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+  animation: fadeIn 1s ease-out;
+}
+
+/* Text area styles */
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  background: rgba(255, 255, 255, 0.95);
+  padding: 30px;
+  border-radius: 16px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+  transition: all 0.3s ease;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  position: relative;
+  overflow: hidden;
+}
+
+.section::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  background: linear-gradient(90deg, #5b8def, #52c41a);
+  border-top-left-radius: 16px;
+  border-top-right-radius: 16px;
+}
+
+.section:hover {
+  box-shadow: 0 6px 30px rgba(0,0,0,0.12);
+  transform: translateY(-2px);
+}
+
+.section h2 {
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: #2c3e50;
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  position: relative;
+  z-index: 1;
+}
+
+.section h2::before {
+  content: '📊';
+  font-size: 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  background: linear-gradient(135deg, #5b8def, #4a7dd8);
+  color: white;
+  border-radius: 50%;
+  box-shadow: 0 2px 8px rgba(91, 141, 239, 0.3);
+}
+
+.section label {
+  font-size: 1.1rem;
+  font-weight: 500;
+  color: #333;
+  margin-bottom: 8px;
+  position: relative;
+  z-index: 1;
+}
+
+.section textarea {
+  width: 100%;
+  padding: 20px 24px;
+  border: 2px solid #dfe3e8;
+  border-radius: 12px;
+  font-family: inherit;
+  font-size: 15px;
+  resize: vertical;
+  min-height: 200px;
+  transition: all 0.3s ease;
+  background: white;
+  position: relative;
+  z-index: 1;
+  line-height: 1.7;
+}
+
+.section textarea:focus {
+  outline: none;
+  border-color: #5b8def;
+  box-shadow: 0 0 0 4px rgba(91, 141, 239, 0.15);
+  transform: translateY(-1px);
+}
+
+/* Specific textarea styles */
+#student-score {
+  border: 2px solid #5b8def;
+  min-height: 650px;
+  font-size: 16px;
+  line-height: 1.8;
+  background: white;
+  position: relative;
+  z-index: 1;
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+#student-score:focus {
+  box-shadow: 
+    inset 0 2px 8px rgba(0, 0, 0, 0.05),
+    0 0 0 4px rgba(91, 141, 239, 0.15);
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+  .container {
+    padding: 15px;
+  }
+  
+  .back-btn {
+    top: 15px;
+    left: 15px;
+    width: 36px;
+    height: 36px;
+    font-size: 0.75rem;
+  }
+
+  .suggest-btn {
+    top: 15px;
+    right: 0;
+    width: 36px;
+    height: 36px;
+    font-size: 0.75rem;
+  }
+  
+  .main-content {
+    margin-top: 70px;
+    gap: 20px;
+  }
+  
+  .section {
+    padding: 20px;
+  }
+  
+  .section h2 {
+    font-size: 1.4rem;
+  }
+  
+  .section h2::before {
+    width: 40px;
+    height: 40px;
+    font-size: 1.3rem;
+  }
+  
+  .section textarea {
+    min-height: 150px;
+    padding: 16px 20px;
+  }
+  
+  #student-score {
+    min-height: 500px;
+  }
+}
+
+/* 动画效果 */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+} 

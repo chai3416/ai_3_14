@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>图片+音频播放器</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+    
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    
+    .header {
+      text-align: center;
+      color: white;
+      margin-bottom: 30px;
+    }
+    
+    .header h1 {
+      font-size: 2.5rem;
+      margin-bottom: 10px;
+    }
+    
+    .upload-section {
+      background: white;
+      border-radius: 15px;
+      padding: 30px;
+      margin-bottom: 20px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+    }
+    
+    .upload-buttons {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+    
+    .btn {
+      padding: 15px 30px;
+      border: none;
+      border-radius: 25px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: all 0.3s;
+      color: white;
+      font-weight: bold;
+    }
+    
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    }
+    
+    .btn-primary {
+      background: linear-gradient(135deg, #4CAF50, #45a049);
+    }
+    
+    .btn-secondary {
+      background: linear-gradient(135deg, #FF9800, #F57C00);
+    }
+    
+    .btn-danger {
+      background: linear-gradient(135deg, #f44336, #d32f2f);
+    }
+    
+    .status {
+      text-align: center;
+      padding: 15px;
+      background: #f0f0f0;
+      border-radius: 10px;
+      font-weight: bold;
+    }
+    
+    .slideshow-container {
+      background: white;
+      border-radius: 15px;
+      padding: 20px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+      position: relative;
+    }
+    
+    .slideshow-wrapper {
+      position: relative;
+      width: 100%;
+      height: 600px;
+      background: #000;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    
+    .slide {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      transition: opacity 0.5s ease-in-out;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .slide.active {
+      opacity: 1;
+      z-index: 1;
+    }
+    
+    .slide img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+    
+    .controls {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin-top: 20px;
+    }
+    
+    .control-btn {
+      width: 50px;
+      height: 50px;
+      border: none;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      color: white;
+      font-size: 20px;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    
+    .control-btn:hover {
+      transform: scale(1.1);
+    }
+    
+    .indicators {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 15px;
+    }
+    
+    .indicator {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #ccc;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    
+    .indicator.active {
+      background: #667eea;
+      transform: scale(1.3);
+    }
+    
+    .progress-bar-container {
+      width: 100%;
+      height: 4px;
+      background: #f0f0f0;
+      border-radius: 2px;
+      margin-top: 15px;
+      overflow: hidden;
+    }
+    
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, #667eea, #764ba2);
+      width: 0%;
+      transition: width 0.05s linear;
+    }
+    
+    input[type="file"] {
+      display: none;
+    }
+    
+    .time-settings {
+      background: white;
+      border-radius: 15px;
+      padding: 20px;
+      margin-top: 20px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+      max-height: 600px;
+      overflow-y: auto;
+    }
+    
+    .time-settings h3 {
+      margin-bottom: 15px;
+      color: #333;
+    }
+    
+    .time-item {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      padding: 15px;
+      background: #f8f9ff;
+      border-radius: 8px;
+      margin-bottom: 15px;
+      border: 2px solid #e0e0e0;
+    }
+    
+    .time-item img {
+      width: 80px;
+      height: 80px;
+      object-fit: cover;
+      border-radius: 5px;
+      border: 2px solid #667eea;
+    }
+    
+    .time-item-info {
+      flex: 1;
+      font-size: 14px;
+      color: #666;
+    }
+    
+    .time-item input, .time-item select {
+      padding: 8px;
+      border: 2px solid #667eea;
+      border-radius: 5px;
+      font-size: 14px;
+    }
+    
+    .time-item input[type="number"] {
+      width: 70px;
+      text-align: center;
+    }
+    
+    .time-item select {
+      min-width: 150px;
+    }
+    
+    .time-item label {
+      font-weight: bold;
+      color: #333;
+      white-space: nowrap;
+    }
+    
+    .start-play-btn {
+      width: 100%;
+      padding: 15px;
+      margin-top: 20px;
+      background: linear-gradient(135deg, #4CAF50, #45a049);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 18px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    
+    .start-play-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(76, 175, 80, 0.4);
+    }
+    
+    .batch-set-section {
+      background: #e3f2fd;
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    
+    .batch-set-btn {
+      padding: 10px 20px;
+      background: linear-gradient(135deg, #2196F3, #1976D2);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+    }
+    
+    .batch-set-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 15px rgba(33, 150, 243, 0.4);
+    }
+    
+    .audio-list {
+      margin-top: 20px;
+      padding: 15px;
+      background: #fff3e0;
+      border-radius: 8px;
+      border-left: 4px solid #FF9800;
+    }
+    
+    .audio-list h4 {
+      color: #333;
+      margin-bottom: 10px;
+    }
+    
+    .audio-item {
+      background: white;
+      padding: 10px;
+      margin-bottom: 10px;
+      border-radius: 5px;
+      border: 1px solid #ddd;
+    }
+    
+    .audio-item audio {
+      width: 100%;
+      margin-top: 5px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>🖼️🎵 图片+音频播放器</h1>
+      <p>为每张图片设置不同的停留时间和配音</p>
+    </div>
+    
+    <div class="upload-section">
+      <div class="upload-buttons">
+        <input type="file" id="imageInput" accept="image/*" multiple>
+        <input type="file" id="audioInput" accept="audio/*" multiple>
+        <button class="btn btn-primary" onclick="selectImages()">
+          📁 选择图片
+        </button>
+        <button class="btn btn-secondary" onclick="selectAudios()">
+          🎵 选择音频
+        </button>
+        <button class="btn btn-danger" onclick="clearAll()">
+          🗑️ 清空
+        </button>
+      </div>
+      <div class="status" id="status">等待选择图片和音频...</div>
+    </div>
+    
+    <div class="slideshow-container" id="slideshowContainer" style="display: none;">
+      <div class="slideshow-wrapper" id="slideshow"></div>
+      
+      <div class="controls">
+        <button class="control-btn" onclick="prevSlide()">❮</button>
+        <button class="control-btn" id="playBtn" onclick="togglePlay()">⏸️</button>
+        <button class="control-btn" onclick="nextSlide()">❯</button>
+      </div>
+      
+      <div class="indicators" id="indicators"></div>
+      
+      <div class="progress-bar-container">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+    </div>
+    
+    <div class="time-settings" id="timeSettings" style="display: none;">
+      <h3>⏱️ 为每张图片设置停留时间和配音</h3>
+      <div id="timeSettingsList"></div>
+    </div>
+  </div>
+
+  <script>
+    // 全局变量
+    let currentIndex = 0;
+    let slides = [];
+    let slideDurations = [];
+    let slideAudios = [];
+    let isPlaying = true;
+    let progressInterval = null;
+    let imageDataCache = [];
+    let audioDataCache = [];
+    let currentAudio = null;
+
+    // 选择文件函数
+    function selectImages() {
+      console.log('点击选择图片按钮');
+      document.getElementById('imageInput').click();
+    }
+
+    function selectAudios() {
+      console.log('点击选择音频按钮');
+      document.getElementById('audioInput').click();
+    }
+
+    // 图片文件选择事件
+    document.getElementById('imageInput').addEventListener('change', function(e) {
+      const files = Array.from(e.target.files);
+      console.log('选择了图片文件:', files.length);
+      
+      if (files.length === 0) return;
+      
+      updateStatus(`正在加载 ${files.length} 张图片...`);
+      loadImages(files);
+      
+      e.target.value = '';
+    });
+
+    // 音频文件选择事件
+    document.getElementById('audioInput').addEventListener('change', function(e) {
+      const files = Array.from(e.target.files);
+      console.log('选择了音频文件:', files.length);
+      
+      if (files.length === 0) return;
+      
+      updateStatus(`正在加载 ${files.length} 个音频文件...`);
+      loadAudios(files);
+      
+      e.target.value = '';
+    });
+
+    // 加载图片
+    function loadImages(files) {
+      let loaded = 0;
+      const total = files.length;
+      
+      files.sort((a, b) => a.name.localeCompare(b.name));
+      
+      files.forEach((file, index) => {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          imageDataCache.push({
+            src: e.target.result,
+            name: file.name
+          });
+          loaded++;
+          
+          console.log(`已加载图片 ${loaded}/${total}: ${file.name}`);
+          
+          if (loaded === total) {
+            console.log('所有图片加载完成');
+            updateStatus(`✅ 已加载 ${total} 张图片`);
+            showTimeSettings();
+          }
+        };
+        reader.onerror = function() {
+          console.error('读取图片文件失败:', file.name);
+          loaded++;
+          if (loaded === total && imageDataCache.length > 0) {
+            showTimeSettings();
+          }
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // 加载音频
+    function loadAudios(files) {
+      let loaded = 0;
+      const total = files.length;
+      
+      files.sort((a, b) => a.name.localeCompare(b.name));
+      
+      files.forEach((file, index) => {
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          audioDataCache.push({
+            src: e.target.result,
+            name: file.name
+          });
+          loaded++;
+          
+          console.log(`已加载音频 ${loaded}/${total}: ${file.name}`);
+          
+          if (loaded === total) {
+            console.log('所有音频加载完成');
+            updateStatus(`✅ 已加载 ${total} 个音频文件`);
+            showTimeSettings();
+          }
+        };
+        reader.onerror = function() {
+          console.error('读取音频文件失败:', file.name);
+          loaded++;
+          if (loaded === total && audioDataCache.length > 0) {
+            showTimeSettings();
+          }
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // 显示时间设置界面
+    function showTimeSettings() {
+      if (imageDataCache.length === 0) {
+        updateStatus('请先选择图片文件');
+        return;
+      }
+
+      const panel = document.getElementById('timeSettings');
+      const list = document.getElementById('timeSettingsList');
+      
+      panel.style.display = 'block';
+      list.innerHTML = '';
+      
+      // 批量设置区域
+      const batchDiv = document.createElement('div');
+      batchDiv.className = 'batch-set-section';
+      batchDiv.innerHTML = `
+        <strong>批量设置：</strong>
+        <input type="number" id="batchTimeInput" value="5" min="1" max="300" step="1" 
+               style="width: 80px; padding: 8px; border: 2px solid #2196F3; border-radius: 5px;">
+        <span>秒</span>
+        <button class="batch-set-btn" onclick="batchSetTime()">
+          ⚡ 应用到所有图片
+        </button>
+      `;
+      list.appendChild(batchDiv);
+      
+      // 音频列表（如果有的话）
+      if (audioDataCache.length > 0) {
+        const audioDiv = document.createElement('div');
+        audioDiv.className = 'audio-list';
+        audioDiv.innerHTML = '<h4>🎵 已上传的音频文件：</h4>';
+        
+        audioDataCache.forEach((audio, index) => {
+          const item = document.createElement('div');
+          item.className = 'audio-item';
+          item.innerHTML = `
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 5px;">
+              <strong>音频 ${index + 1}:</strong> ${audio.name}
+              <button onclick="testAudio(${index})" style="padding: 5px 10px; background: #4CAF50; color: white; border: none; border-radius: 3px; cursor: pointer;">
+                🔊 测试播放
+              </button>
+            </div>
+            <audio controls preload="metadata">
+              <source src="${audio.src}">
+              您的浏览器不支持音频播放。
+            </audio>
+          `;
+          audioDiv.appendChild(item);
+        });
+        
+        list.appendChild(audioDiv);
+      }
+      
+      // 为每张图片创建设置项
+      imageDataCache.forEach((img, index) => {
+        const item = document.createElement('div');
+        item.className = 'time-item';
+        
+        const audioOptions = audioDataCache.map((audio, audioIndex) => 
+          `<option value="${audioIndex}">音频 ${audioIndex + 1}: ${audio.name}</option>`
+        ).join('');
+        
+        item.innerHTML = `
+          <img src="${img.src}" alt="图片${index + 1}">
+          <div class="time-item-info">
+            <strong>图片 ${index + 1}</strong><br>
+            <small>${img.name}</small>
+          </div>
+          <label>停留：</label>
+          <input type="number" 
+                 id="duration-${index}"
+                 value="5" 
+                 min="1" 
+                 max="300" 
+                 step="1">
+          <span>秒</span>
+          <label style="margin-left: 15px;">配音：</label>
+          <select id="audio-${index}">
+            <option value="">无声音</option>
+            ${audioOptions}
+          </select>
+        `;
+        list.appendChild(item);
+      });
+      
+      // 开始播放按钮
+      const startBtn = document.createElement('button');
+      startBtn.className = 'start-play-btn';
+      startBtn.textContent = '▶️ 开始播放';
+      startBtn.onclick = startPlayWithSettings;
+      list.appendChild(startBtn);
+    }
+
+    // 批量设置时间
+    function batchSetTime() {
+      const batchTime = document.getElementById('batchTimeInput').value;
+      
+      for (let i = 0; i < imageDataCache.length; i++) {
+        const input = document.getElementById(`duration-${i}`);
+        if (input) {
+          input.value = batchTime;
+        }
+      }
+      
+      updateStatus(`✅ 已将所有图片停留时间设置为 ${batchTime} 秒`);
+    }
+
+    // 开始播放
+    function startPlayWithSettings() {
+      console.log('开始播放，图片数量:', imageDataCache.length);
+      
+      const slideshow = document.getElementById('slideshow');
+      const indicators = document.getElementById('indicators');
+      
+      slideshow.innerHTML = '';
+      indicators.innerHTML = '';
+      slides = [];
+      slideDurations = [];
+      slideAudios = [];
+      
+      // 创建幻灯片
+      imageDataCache.forEach((img, index) => {
+        const durationInput = document.getElementById(`duration-${index}`);
+        const audioSelect = document.getElementById(`audio-${index}`);
+        const seconds = parseFloat(durationInput.value) || 5;
+        const duration = seconds * 1000;
+        const audioIndex = audioSelect ? audioSelect.value : '';
+        
+        console.log(`图片 ${index + 1}: ${img.name}, 停留 ${seconds} 秒, 音频索引: ${audioIndex}`);
+        
+        // 创建幻灯片
+        const slide = document.createElement('div');
+        slide.className = 'slide';
+        if (index === 0) slide.classList.add('active');
+        
+        const imgEl = document.createElement('img');
+        imgEl.src = img.src;
+        imgEl.alt = img.name;
+        slide.appendChild(imgEl);
+        slideshow.appendChild(slide);
+        
+        // 创建指示器
+        const indicator = document.createElement('span');
+        indicator.className = 'indicator';
+        if (index === 0) indicator.classList.add('active');
+        indicator.onclick = () => goToSlide(index);
+        indicators.appendChild(indicator);
+        
+        slides.push(slide);
+        slideDurations.push(duration);
+        
+        // 存储音频数据
+        if (audioIndex !== '' && audioDataCache[audioIndex]) {
+          slideAudios.push(audioDataCache[audioIndex]);
+          console.log(`图片 ${index + 1} 配置了音频: ${audioDataCache[audioIndex].name}`);
+        } else {
+          slideAudios.push(null);
+          console.log(`图片 ${index + 1} 没有配置音频`);
+        }
+      });
+      
+      currentIndex = 0;
+      
+      // 显示播放器
+      document.getElementById('slideshowContainer').style.display = 'block';
+      document.getElementById('timeSettings').style.display = 'none';
+      
+      updateStatus(`✅ 开始播放 ${slides.length} 张图片`);
+      
+      // 播放第一张图片的音频
+      setTimeout(() => {
+        playSlideAudio(0);
+      }, 100);
+      
+      // 开始自动播放（只播放一次）
+      if (slides.length > 1) {
+        startSlideshowOnce();
+      } else {
+        console.log('只有一张图片，不需要自动播放');
+      }
+    }
+
+    // 启用音频上下文（解决浏览器自动播放限制）
+    let audioContextEnabled = false;
+    
+    function enableAudioContext() {
+      if (!audioContextEnabled) {
+        console.log('用户交互，启用音频播放');
+        audioContextEnabled = true;
+        
+        // 重新播放当前图片的音频
+        if (slideAudios[currentIndex]) {
+          playSlideAudio(currentIndex);
+        }
+      }
+    }
+    
+    // 添加全局点击监听器
+    document.addEventListener('click', enableAudioContext);
+    document.addEventListener('keydown', enableAudioContext);
+
+    // 播放幻灯片音频
+    function playSlideAudio(index) {
+      console.log(`playSlideAudio: 尝试播放第 ${index + 1} 张图片的音频`);
+      
+      // 停止当前音频
+      if (currentAudio) {
+        currentAudio.pause();
+        currentAudio.currentTime = 0;
+        console.log('playSlideAudio: 停止了当前音频');
+        currentAudio = null; // 清空引用
+      }
+      
+      // 检查是否有音频数据
+      if (!slideAudios[index]) {
+        console.log(`playSlideAudio: 第 ${index + 1} 张图片没有配置音频`);
+        return;
+      }
+      
+      console.log(`playSlideAudio: 找到音频文件: ${slideAudios[index].name}`);
+      
+      // 延迟一点时间再播放新音频，避免冲突
+      setTimeout(() => {
+        // 创建新的音频对象
+        currentAudio = new Audio(slideAudios[index].src);
+        
+        // 设置音频属性
+        currentAudio.preload = 'auto';
+        currentAudio.volume = 1.0;
+        
+        // 添加音频事件监听器
+        currentAudio.addEventListener('loadstart', () => {
+          console.log(`音频 ${index + 1} 开始加载`);
+        });
+        
+        currentAudio.addEventListener('canplay', () => {
+          console.log(`音频 ${index + 1} 可以播放`);
+        });
+        
+        currentAudio.addEventListener('play', () => {
+          console.log(`音频 ${index + 1} 开始播放`);
+        });
+        
+        currentAudio.addEventListener('ended', () => {
+          console.log(`音频 ${index + 1} 播放结束`);
+        });
+        
+        currentAudio.addEventListener('error', (e) => {
+          console.error(`音频 ${index + 1} 播放错误:`, e);
+        });
+        
+        // 尝试播放音频
+        const playPromise = currentAudio.play();
+        
+        if (playPromise !== undefined) {
+          playPromise.then(() => {
+            console.log(`音频 ${index + 1} 播放成功`);
+          }).catch(e => {
+            console.error(`音频 ${index + 1} 播放失败:`, e);
+            
+            if (e.name === 'NotAllowedError') {
+              console.log('浏览器阻止了自动播放，尝试用户交互后播放');
+              updateStatus('⚠️ 点击页面任意位置以播放音频');
+            } else if (e.name === 'AbortError') {
+              console.log('音频播放被中断，可能是切换太快');
+              // 重试播放
+              setTimeout(() => {
+                if (currentAudio && currentIndex === index) {
+                  currentAudio.play().catch(err => {
+                    console.error('重试播放也失败:', err);
+                  });
+                }
+              }, 200);
+            }
+          });
+        }
+      }, 100); // 延迟100ms播放
+    }
+
+    // 显示指定幻灯片
+    function showSlide(index) {
+      console.log(`showSlide: 切换到第 ${index + 1} 张图片`);
+      
+      slides.forEach(slide => slide.classList.remove('active'));
+      document.querySelectorAll('.indicator').forEach(ind => ind.classList.remove('active'));
+      
+      if (slides[index]) {
+        slides[index].classList.add('active');
+        document.querySelectorAll('.indicator')[index].classList.add('active');
+        currentIndex = index;
+        
+        console.log(`showSlide: 当前索引更新为 ${currentIndex}`);
+        
+        // 播放对应的音频
+        playSlideAudio(index);
+      } else {
+        console.error(`showSlide: 找不到索引为 ${index} 的幻灯片`);
+      }
+    }
+
+    // 下一张幻灯片
+    function nextSlide() {
+      const next = (currentIndex + 1) % slides.length;
+      showSlide(next);
+      resetProgress();
+    }
+
+    // 上一张幻灯片
+    function prevSlide() {
+      const prev = (currentIndex - 1 + slides.length) % slides.length;
+      showSlide(prev);
+      resetProgress();
+    }
+
+    // 跳转到指定幻灯片
+    function goToSlide(index) {
+      showSlide(index);
+      resetProgress();
+    }
+
+    // 切换播放/暂停
+    function togglePlay() {
+      isPlaying = !isPlaying;
+      const btn = document.getElementById('playBtn');
+      
+      if (isPlaying) {
+        btn.textContent = '⏸️';
+        startSlideshow(); // 使用循环播放模式
+      } else {
+        btn.textContent = '▶️';
+        stopSlideshow();
+      }
+    }
+
+    // 开始播放（只播放一次）
+    function startSlideshowOnce() {
+      if (slides.length <= 1) return;
+      
+      stopSlideshow();
+      
+      const currentDuration = slideDurations[currentIndex] || 5000;
+      console.log(`当前图片 ${currentIndex + 1} 停留 ${currentDuration/1000} 秒`);
+      
+      let progress = 0;
+      progressInterval = setInterval(() => {
+        progress += 50;
+        const percentage = (progress / currentDuration) * 100;
+        document.getElementById('progressBar').style.width = percentage + '%';
+        
+        if (progress >= currentDuration) {
+          progress = 0;
+          
+          // 检查是否是最后一张图片
+          if (currentIndex === slides.length - 1) {
+            // 最后一张图片，停止播放
+            stopSlideshow();
+            isPlaying = false;
+            document.getElementById('playBtn').textContent = '▶️';
+            updateStatus('✅ 播放完成！所有图片已播放一遍');
+            console.log('播放完成，停止自动播放');
+          } else {
+            // 不是最后一张，继续下一张
+            nextSlideOnce();
+          }
+        }
+      }, 50);
+    }
+
+    // 下一张（只播放一次模式）
+    function nextSlideOnce() {
+      const next = currentIndex + 1;
+      console.log(`nextSlideOnce: 从第 ${currentIndex + 1} 张切换到第 ${next + 1} 张`);
+      
+      if (next < slides.length) {
+        showSlide(next);
+        startSlideshowOnce(); // 继续播放下一张
+      } else {
+        console.log('已经是最后一张图片');
+      }
+    }
+
+    // 开始播放（循环模式）
+    function startSlideshow() {
+      if (slides.length <= 1) return;
+      
+      stopSlideshow();
+      
+      const currentDuration = slideDurations[currentIndex] || 5000;
+      console.log(`当前图片 ${currentIndex + 1} 停留 ${currentDuration/1000} 秒`);
+      
+      let progress = 0;
+      progressInterval = setInterval(() => {
+        progress += 50;
+        const percentage = (progress / currentDuration) * 100;
+        document.getElementById('progressBar').style.width = percentage + '%';
+        
+        if (progress >= currentDuration) {
+          progress = 0;
+          nextSlide(); // 循环播放
+        }
+      }, 50);
+    }
+
+    // 停止播放
+    function stopSlideshow() {
+      if (progressInterval) {
+        clearInterval(progressInterval);
+        progressInterval = null;
+      }
+      document.getElementById('progressBar').style.width = '0%';
+      
+      // 停止当前音频
+      if (currentAudio) {
+        try {
+          currentAudio.pause();
+          currentAudio.currentTime = 0;
+          console.log('stopSlideshow: 停止了音频播放');
+        } catch (e) {
+          console.log('stopSlideshow: 停止音频时出错:', e);
+        }
+      }
+    }
+
+    // 重置进度
+    function resetProgress() {
+      if (isPlaying) {
+        stopSlideshow();
+        startSlideshow();
+      }
+    }
+
+    // 清空所有
+    function clearAll() {
+      console.log('清空所有内容');
+      stopSlideshow();
+      
+      document.getElementById('slideshow').innerHTML = '';
+      document.getElementById('indicators').innerHTML = '';
+      document.getElementById('timeSettings').style.display = 'none';
+      document.getElementById('slideshowContainer').style.display = 'none';
+      
+      slides = [];
+      slideDurations = [];
+      slideAudios = [];
+      imageDataCache = [];
+      audioDataCache = [];
+      currentIndex = 0;
+      isPlaying = true;
+      currentAudio = null;
+      document.getElementById('playBtn').textContent = '⏸️';
+      
+      updateStatus('已清空，等待选择图片和音频...');
+    }
+
+    // 更新状态
+    function updateStatus(message) {
+      document.getElementById('status').textContent = message;
+      console.log('状态:', message);
+    }
+
+    // 页面加载完成
+    document.addEventListener('DOMContentLoaded', function() {
+      console.log('页面加载完成');
+      updateStatus('等待选择图片和音频...');
+    });
+
+    // 测试音频播放
+    function testAudio(audioIndex) {
+      console.log('测试播放音频:', audioIndex);
+      
+      if (audioDataCache[audioIndex]) {
+        const testAudio = new Audio(audioDataCache[audioIndex].src);
+        
+        testAudio.addEventListener('loadstart', () => {
+          console.log('测试音频开始加载');
+        });
+        
+        testAudio.addEventListener('canplay', () => {
+          console.log('测试音频可以播放');
+        });
+        
+        testAudio.addEventListener('play', () => {
+          console.log('测试音频开始播放');
+          updateStatus(`🔊 正在播放测试音频: ${audioDataCache[audioIndex].name}`);
+        });
+        
+        testAudio.addEventListener('ended', () => {
+          console.log('测试音频播放结束');
+          updateStatus('✅ 测试音频播放完成');
+        });
+        
+        testAudio.addEventListener('error', (e) => {
+          console.error('测试音频播放错误:', e);
+          updateStatus('❌ 测试音频播放失败');
+        });
+        
+        testAudio.play().then(() => {
+          console.log('测试音频播放成功启动');
+        }).catch(e => {
+          console.error('测试音频播放失败:', e);
+          updateStatus('❌ 音频播放被浏览器阻止，请检查浏览器设置');
+        });
+      }
+    }
+  </script>
+</body>
+</html>

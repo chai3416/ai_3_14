@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>课后小助手</title>
+  <link rel="stylesheet" href="style.css">
+  
+  <!-- MathJax 配置 -->
+  <script>
+    MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']],
+        processEscapes: true,
+        processEnvironments: true
+      },
+      options: {
+        skipHtmlTags: ['script', 'noscript', 'style', 'textarea', 'pre']
+      }
+    };
+  </script>
+  
+  <!-- 加载 MathJax -->
+  <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+  
+  <!-- 加载公式修复工具 -->
+  <script src="formula-fixer.js"></script>
+  <style>
+    body {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      margin: 0;
+      font-family: 'Microsoft YaHei', sans-serif;
+    }
+
+    .assistant-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    .back-btn {
+      position: absolute;
+      top: 20px;
+      left: 20px;
+      background: rgba(255, 255, 255, 0.9);
+      border: none;
+      padding: 10px 20px;
+      border-radius: 25px;
+      cursor: pointer;
+      font-size: 14px;
+      color: #333;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      transition: all 0.3s ease;
+    }
+
+    .back-btn:hover {
+      background: white;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+    }
+
+    .assistant-header {
+      text-align: center;
+      margin: 60px 0 40px;
+      color: white;
+    }
+
+    .assistant-header h1 {
+      font-size: 36px;
+      margin-bottom: 10px;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.3);
+      font-weight: 300;
+    }
+
+    .assistant-header p {
+      font-size: 18px;
+      opacity: 0.9;
+      margin: 0;
+    }
+
+    .main-content {
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 20px;
+      padding: 40px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+      backdrop-filter: blur(10px);
+    }
+
+    .voice-section {
+      text-align: center;
+      margin-bottom: 20px;
+      padding: 25px;
+      background: linear-gradient(135deg, #f8f9ff 0%, #e8f0ff 100%);
+      border-radius: 15px;
+      border: 1px solid rgba(102, 126, 234, 0.1);
+    }
+
+    .voice-section h3 {
+      color: #333;
+      margin-bottom: 15px;
+      font-size: 18px;
+      font-weight: 500;
+    }
+
+    .voice-controls {
+      display: flex;
+      justify-content: center;
+      gap: 15px;
+      margin-bottom: 15px;
+      flex-wrap: wrap;
+    }
+
+    .voice-btn {
+      padding: 12px 25px;
+      border: none;
+      border-radius: 30px;
+      font-size: 15px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+      font-weight: 500;
+      min-width: 120px;
+    }
+
+    .start-btn {
+      background: linear-gradient(135deg, #4CAF50, #45a049);
+      color: white;
+    }
+
+    .stop-btn {
+      background: linear-gradient(135deg, #f44336, #d32f2f);
+      color: white;
+    }
+
+    .clear-btn {
+      background: linear-gradient(135deg, #ff9800, #f57c00);
+      color: white;
+    }
+
+    .voice-btn:hover:not(:disabled) {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
+    }
+
+    .voice-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .input-section {
+      width: 100%;
+      margin: 20px 0;
+    }
+
+    .input-panel {
+      background: white;
+      border-radius: 15px;
+      padding: 25px;
+      box-shadow: 0 5px 25px rgba(0, 0, 0, 0.08);
+      border: 1px solid rgba(0, 0, 0, 0.05);
+    }
+
+    .input-textarea {
+      width: 100%;
+      min-height: 120px;
+      border: 2px solid #e8e8e8;
+      border-radius: 12px;
+      padding: 15px;
+      font-size: 16px;
+      line-height: 1.5;
+      resize: vertical;
+      font-family: inherit;
+      background: #fff;
+      color: #333;
+      transition: all 0.3s ease;
+    }
+
+    .input-textarea:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .ask-btn {
+      width: 100%;
+      padding: 15px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 15px;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+    }
+
+    .ask-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+    }
+
+    .ask-btn:active {
+      transform: translateY(0);
+    }
+
+    .output-section {
+      width: 100%;
+      margin: 0;
+    }
+
+    .output-panel {
+      background: white;
+      border-radius: 15px;
+      padding: 25px;
+      box-shadow: 0 5px 25px rgba(0, 0, 0, 0.08);
+      border: 1px solid rgba(0, 0, 0, 0.05);
+    }
+
+    .panel-title {
+      font-size: 20px;
+      font-weight: 600;
+      margin-bottom: 20px;
+      color: #333;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .panel-icon {
+      font-size: 24px;
+    }
+
+    .output-textarea {
+      width: 100%;
+      min-height: 450px;
+      border: 2px solid #e8e8e8;
+      border-radius: 12px;
+      padding: 20px;
+      font-size: 16px;
+      line-height: 1.6;
+      resize: vertical;
+      font-family: inherit;
+      background: #f8f9fa;
+      color: #333;
+    }
+
+    .status-indicator {
+      text-align: center;
+      margin: 10px 0 0 0;
+      font-size: 14px;
+      color: #666;
+      padding: 8px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.8);
+    }
+
+    .recording {
+      color: #f44336;
+      font-weight: bold;
+      background: rgba(244, 67, 54, 0.1);
+      animation: pulse 1.5s infinite;
+    }
+
+    @keyframes pulse {
+      0% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0.7;
+      }
+
+      100% {
+        opacity: 1;
+      }
+    }
+
+
+
+    @media (max-width: 768px) {
+      .assistant-container {
+        padding: 15px;
+      }
+
+      .assistant-header h1 {
+        font-size: 28px;
+      }
+
+      .main-content {
+        padding: 25px;
+      }
+
+      .output-section {
+        margin: 0;
+      }
+
+      .output-textarea {
+        min-height: 350px;
+      }
+
+      .voice-controls {
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .voice-btn {
+        width: 200px;
+      }
+
+      .input-textarea {
+        min-height: 100px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="assistant-container">
+    <button class="back-btn" onclick="history.back()">← 返回</button>
+
+    <div class="assistant-header">
+      <h1>🤖 课后小助手</h1>
+      <p>智能语音问答，随时为您答疑解惑</p>
+    </div>
+
+    <div class="main-content">
+      <div class="voice-section">
+        <h3>🎤 语音输入</h3>
+        <div class="voice-controls">
+          <button id="startBtn" class="voice-btn start-btn" onclick="startRecording()">
+            🎙️ 开始录音
+          </button>
+          <button id="stopBtn" class="voice-btn stop-btn" onclick="stopRecording()" disabled>
+            ⏹️ 停止录音
+          </button>
+          <button id="clearBtn" class="voice-btn clear-btn" onclick="clearInput()">
+            🗑️ 清空输入
+          </button>
+        </div>
+
+        <div class="status-indicator" id="status">点击"开始录音"开始语音输入，或在下方文本框直接输入问题</div>
+      </div>
+
+      <div class="input-section">
+        <div class="input-panel">
+          <div class="panel-title">
+            <span class="panel-icon">✏️</span>
+            您的问题
+          </div>
+          <textarea id="inputText" class="input-textarea" placeholder="您可以：
+• 点击上方" 开始录音"进行语音输入（语音识别结果会自动显示在这里） • 或直接在此输入文字提问 • 例如：如何提高学生的学习兴趣？ • 例如：课堂管理有什么好方法？"></textarea>
+          <button class="ask-btn" onclick="askQuestion()">
+            🚀 提问
+          </button>
+        </div>
+      </div>
+
+      <div class="output-section">
+        <div class="output-panel">
+          <div class="panel-title">
+            <span class="panel-icon">🤖</span>
+            AI 智能回答
+          </div>
+          <textarea id="outputText" class="output-textarea" placeholder="AI助手正在待命中...
+
+请点击上方" 开始录音"说出您的问题，我将为您提供： • 专业的教学建议 • 实用的课堂管理方法 • 学生心理分析 • 教学资源推荐 让我们开始语音对话吧！" readonly></textarea>
+        </div>
+      </div>
+
+
+    </div>
+  </div>
+
+  <script src="assistant.js"></script>
+</body>
+
+</html>
